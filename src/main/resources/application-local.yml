@@ -1,5 +1,7 @@
 application:
   environment: local
+  mongock:
+    empty-origin-allowed: true
 
 local:
   account-id: "000000000000"

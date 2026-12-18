@@ -36,7 +36,6 @@ import com.github.fge.jsonpatch.JsonPatch;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import org.apache.commons.lang3.NotImplementedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -162,7 +161,8 @@ class CurriculumServiceTest {
         """.formatted(DEFAULT_TIS_ID_1);
     JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
 
-    assertThrows(NotImplementedException.class, () -> service.create(new Curriculum(), jsonPatch));
+    assertThrows(UnsupportedOperationException.class,
+        () -> service.create(new Curriculum(), jsonPatch));
 
     verify(repository, never()).insert(any(Curriculum.class));
   }
@@ -176,7 +176,8 @@ class CurriculumServiceTest {
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(curriculum1);
 
-    assertThrows(NotImplementedException.class, () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
+    assertThrows(UnsupportedOperationException.class,
+        () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
 
     verify(repository, never()).save(any());
   }

@@ -5,9 +5,6 @@ application:
   queues:
     college-patch: tis-trainee-reference-${application.environment}-college-patch.fifo
 
-mongock:
-  migration-scan-package: uk.nhs.hee.tis.trainee.reference.changelog
-
 server:
   port: 8205
   servlet:
