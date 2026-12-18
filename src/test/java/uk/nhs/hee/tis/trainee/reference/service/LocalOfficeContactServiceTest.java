@@ -42,7 +42,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.apache.commons.lang3.NotImplementedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -488,7 +487,7 @@ class LocalOfficeContactServiceTest {
 
     assertThat("Unexpected size of returned LocalOfficeContact list", contacts, hasSize(2));
     assertThat("The returned local office contact list doesn't contain the expected "
-        + "local office contact", contacts,
+            + "local office contact", contacts,
         hasItems(localOfficeContact1, localOfficeFoundationContact2));
   }
 
@@ -505,7 +504,7 @@ class LocalOfficeContactServiceTest {
 
     assertThat("Unexpected size of returned LocalOfficeContact list", contacts, hasSize(2));
     assertThat("The returned local office contact list doesn't contain the expected "
-        + "local office contact", contacts,
+            + "local office contact", contacts,
         hasItems(localOfficeContact2, localOfficeFoundationContact1));
   }
 
@@ -534,7 +533,7 @@ class LocalOfficeContactServiceTest {
         """.formatted(DEFAULT_TIS_ID_1);
     JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
 
-    assertThrows(NotImplementedException.class,
+    assertThrows(UnsupportedOperationException.class,
         () -> service.create(new LocalOfficeContact(), jsonPatch));
 
     verify(repository, never()).insert(any(LocalOfficeContact.class));
@@ -549,7 +548,8 @@ class LocalOfficeContactServiceTest {
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(localOfficeContact1);
 
-    assertThrows(NotImplementedException.class, () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
+    assertThrows(UnsupportedOperationException.class,
+        () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
 
     verify(repository, never()).save(any());
   }

@@ -28,7 +28,6 @@ import com.github.fge.jsonpatch.JsonPatch;
 import com.github.fge.jsonpatch.JsonPatchException;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.NotImplementedException;
 import org.springframework.data.domain.Sort;
 import uk.nhs.hee.tis.trainee.reference.mapper.PatchMapper;
 import uk.nhs.hee.tis.trainee.reference.repository.ReferenceRepository;
@@ -171,7 +170,8 @@ public abstract class AbstractReferenceService<T, D> implements ReferenceService
    */
   protected PatchMapper<T, D> getPatchMapper() {
     // TODO: make abstract once existing implementations are migrated.
-    throw new NotImplementedException("Patch mapping is not implemented for this entity type.");
+    throw new UnsupportedOperationException(
+        "Patch mapping is not implemented for this entity type.");
   }
 
   /**

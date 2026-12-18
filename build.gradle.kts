@@ -40,8 +40,11 @@ dependencies {
   implementation(libs.mapstruct.core)
   annotationProcessor(libs.mapstruct.processor)
 
-  // Mongock
-  implementation(libs.bundles.mongock)
+  implementation(platform(libs.flamingock.bom))
+  implementation(libs.bundles.flamingock)
+
+  annotationProcessor(platform(libs.flamingock.bom))
+  annotationProcessor(libs.bundles.flamingock.processors)
 
   // Sentry reporting
   implementation(libs.sentry.core)
@@ -97,6 +100,7 @@ testing {
         implementation("org.testcontainers:junit-jupiter")
         implementation("org.testcontainers:localstack")
         implementation("org.testcontainers:mongodb")
+        implementation(libs.flamingock.springboot.test.support)
       }
 
       targets {
