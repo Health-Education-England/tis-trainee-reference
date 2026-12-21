@@ -73,7 +73,8 @@ class CollegeServiceTest {
    */
   @BeforeEach
   void initData() {
-    service = new CollegeService(repository, Mappers.getMapper(CollegeMapper.class), new ObjectMapper());
+    service = new CollegeService(repository, Mappers.getMapper(CollegeMapper.class),
+        new ObjectMapper());
 
     college1 = new College();
     college1.setId(DEFAULT_ID_1);

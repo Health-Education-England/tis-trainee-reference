@@ -21,11 +21,15 @@
 
 package uk.nhs.hee.tis.trainee.reference;
 
-import io.mongock.runner.springboot.EnableMongock;
+import io.flamingock.api.annotations.EnableFlamingock;
+import io.flamingock.support.mongock.annotations.MongockSupport;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-@EnableMongock
+@EnableFlamingock
+@MongockSupport(
+    targetSystem = "mongo-main",
+    emptyOriginAllowed = "${application.mongock.empty-origin-allowed:false}")
 @SpringBootApplication
 public class TisTraineeReferenceApplication {
 

@@ -39,7 +39,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import org.apache.commons.lang3.NotImplementedException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -178,7 +177,7 @@ class TraineeTypeServiceTest {
     JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
     TraineeType traineeType = new TraineeType();
 
-    assertThrows(NotImplementedException.class, () -> service.create(traineeType, jsonPatch));
+    assertThrows(UnsupportedOperationException.class, () -> service.create(traineeType, jsonPatch));
 
     verify(repository, never()).insert(any(TraineeType.class));
   }
@@ -192,7 +191,8 @@ class TraineeTypeServiceTest {
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(traineeType1);
 
-    assertThrows(NotImplementedException.class, () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
+    assertThrows(UnsupportedOperationException.class,
+        () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
 
     verify(repository, never()).save(any());
   }
