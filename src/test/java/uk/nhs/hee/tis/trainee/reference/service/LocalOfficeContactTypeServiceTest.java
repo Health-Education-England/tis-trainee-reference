@@ -33,9 +33,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -46,6 +43,8 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.mapper.LocalOfficeContactTypeMapper;
 import uk.nhs.hee.tis.trainee.reference.model.LocalOfficeContactType;
 import uk.nhs.hee.tis.trainee.reference.repository.LocalOfficeContactTypeRepository;
@@ -170,7 +169,7 @@ class LocalOfficeContactTypeServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionCreatingLocalOfficeContactTypeWithPatch() throws IOException {
+  void shouldThrowExceptionCreatingLocalOfficeContactTypeWithPatch() {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New"}}]
         """.formatted(DEFAULT_TIS_ID_1);
@@ -183,7 +182,7 @@ class LocalOfficeContactTypeServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionUpdatingLocalOfficeContactTypeWithPatch() throws IOException {
+  void shouldThrowExceptionUpdatingLocalOfficeContactTypeWithPatch() {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated"}}]
         """.formatted(DEFAULT_TIS_ID_1);

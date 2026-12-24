@@ -21,8 +21,8 @@
 
 package uk.nhs.hee.tis.trainee.reference.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.mapper.TraineeTypeMapper;
 import uk.nhs.hee.tis.trainee.reference.model.TraineeType;
 import uk.nhs.hee.tis.trainee.reference.repository.TraineeTypeRepository;
@@ -33,12 +33,12 @@ import uk.nhs.hee.tis.trainee.reference.repository.TraineeTypeRepository;
 @Service
 public class TraineeTypeService
     extends AbstractReferenceService<TraineeType, TraineeType> {
+
   private final TraineeTypeMapper mapper;
   private final LocalOfficeContactService localOfficeContactService;
 
-  protected TraineeTypeService(TraineeTypeRepository repository,
-      TraineeTypeMapper mapper, LocalOfficeContactService localOfficeContactService,
-      ObjectMapper objectMapper) {
+  protected TraineeTypeService(TraineeTypeRepository repository, TraineeTypeMapper mapper,
+      LocalOfficeContactService localOfficeContactService, ObjectMapper objectMapper) {
     super(repository, objectMapper);
     this.mapper = mapper;
     this.localOfficeContactService = localOfficeContactService;

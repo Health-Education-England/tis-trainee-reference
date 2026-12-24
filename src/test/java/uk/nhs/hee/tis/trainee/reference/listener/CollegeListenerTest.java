@@ -28,11 +28,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 import uk.nhs.hee.tis.trainee.reference.dto.CdcEvent;
 import uk.nhs.hee.tis.trainee.reference.dto.CdcEventType;
 import uk.nhs.hee.tis.trainee.reference.model.College;
@@ -52,7 +51,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldCallCreateOnInsertEvent() throws JsonProcessingException {
+  void shouldCallCreateOnInsertEvent() {
     CdcEvent event = mock(CdcEvent.class);
     ArrayNode patch = JsonNodeFactory.instance.arrayNode();
     when(event.getEventType()).thenReturn(CdcEventType.INSERT);
@@ -65,7 +64,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldNotInteractWithServiceOnUpdateEventWithNoTisId() throws JsonProcessingException {
+  void shouldNotInteractWithServiceOnUpdateEventWithNoTisId() {
     CdcEvent event = mock(CdcEvent.class);
     when(event.getEventType()).thenReturn(CdcEventType.UPDATE);
     when(event.getTisId()).thenReturn(null);
@@ -76,7 +75,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldNotCallCreateOnInactiveInsertEvent() throws JsonProcessingException {
+  void shouldNotCallCreateOnInactiveInsertEvent() {
     CdcEvent event = mock(CdcEvent.class);
     when(event.getEventType()).thenReturn(CdcEventType.INSERT);
     when(event.isInactive()).thenReturn(true);
@@ -87,7 +86,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldCallUpdateOnUpdateEvent() throws JsonProcessingException {
+  void shouldCallUpdateOnUpdateEvent() {
     CdcEvent event = mock(CdcEvent.class);
     ArrayNode patch = JsonNodeFactory.instance.arrayNode();
     when(event.getEventType()).thenReturn(CdcEventType.UPDATE);
@@ -101,7 +100,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldCallDeleteByTisIdOnInactiveUpdateEvent() throws JsonProcessingException {
+  void shouldCallDeleteByTisIdOnInactiveUpdateEvent() {
     CdcEvent event = mock(CdcEvent.class);
     when(event.getEventType()).thenReturn(CdcEventType.UPDATE);
     when(event.isInactive()).thenReturn(true);
@@ -113,7 +112,7 @@ class CollegeListenerTest {
   }
 
   @Test
-  void shouldNotInteractWithServiceOnDeleteEvent() throws JsonProcessingException {
+  void shouldNotInteractWithServiceOnDeleteEvent() {
     CdcEvent event = mock(CdcEvent.class);
     when(event.getEventType()).thenReturn(CdcEventType.DELETE);
 

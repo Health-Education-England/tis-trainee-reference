@@ -31,9 +31,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,6 +40,8 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.mapper.CurriculumMapper;
 import uk.nhs.hee.tis.trainee.reference.model.Curriculum;
 import uk.nhs.hee.tis.trainee.reference.repository.CurriculumRepository;
@@ -155,7 +154,7 @@ class CurriculumServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionCreatingCurriculumWithPatch() throws IOException {
+  void shouldThrowExceptionCreatingCurriculumWithPatch() {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New"}}]
         """.formatted(DEFAULT_TIS_ID_1);
@@ -168,7 +167,7 @@ class CurriculumServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionUpdatingCurriculumWithPatch() throws IOException {
+  void shouldThrowExceptionUpdatingCurriculumWithPatch() {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated"}}]
         """.formatted(DEFAULT_TIS_ID_1);

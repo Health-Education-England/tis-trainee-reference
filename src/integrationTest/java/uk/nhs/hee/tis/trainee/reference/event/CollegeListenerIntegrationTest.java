@@ -25,11 +25,7 @@ import static org.awaitility.Awaitility.await;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.hasSize;
-import static org.testcontainers.containers.localstack.LocalStackContainer.Service.SQS;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.json.JsonMapper;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import java.io.IOException;
 import java.time.Duration;
@@ -47,10 +43,13 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MongoDBContainer;
-import org.testcontainers.containers.localstack.LocalStackContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.localstack.LocalStackContainer;
+import org.testcontainers.mongodb.MongoDBContainer;
+import software.amazon.awssdk.services.sqs.SqsClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import uk.nhs.hee.tis.trainee.reference.DockerImageNames;
 import uk.nhs.hee.tis.trainee.reference.model.College;
 
@@ -69,7 +68,7 @@ class CollegeListenerIntegrationTest {
   @Container
   private static final LocalStackContainer localstack = new LocalStackContainer(
       DockerImageNames.LOCALSTACK)
-      .withServices(SQS);
+      .withServices(SqsClient.SERVICE_NAME);
 
   @DynamicPropertySource
   private static void overrideProperties(DynamicPropertyRegistry registry) {
@@ -77,8 +76,7 @@ class CollegeListenerIntegrationTest {
     registry.add("spring.cloud.aws.credentials.access-key", localstack::getAccessKey);
     registry.add("spring.cloud.aws.credentials.secret-key", localstack::getSecretKey);
     registry.add("application.queues.college-patch", () -> COLLEGE_PATCH_QUEUE);
-    registry.add("spring.cloud.aws.sqs.endpoint",
-        () -> localstack.getEndpointOverride(SQS).toString());
+    registry.add("spring.cloud.aws.sqs.endpoint", () -> localstack.getEndpoint().toString());
     registry.add("spring.cloud.aws.sqs.enabled", () -> true);
   }
 
@@ -100,7 +98,7 @@ class CollegeListenerIntegrationTest {
   private SqsTemplate sqsTemplate;
 
   @Test
-  void shouldHandleReplaceEvent() throws JsonProcessingException {
+  void shouldHandleReplaceEvent() {
     final String id = ObjectId.get().toString();
     String tisId = UUID.randomUUID().toString();
 
@@ -152,7 +150,7 @@ class CollegeListenerIntegrationTest {
   }
 
   @Test
-  void shouldHandleInsertEvent() throws JsonProcessingException {
+  void shouldHandleInsertEvent() {
     String tisId = UUID.randomUUID().toString();
     String uuid = UUID.randomUUID().toString();
 
@@ -197,7 +195,7 @@ class CollegeListenerIntegrationTest {
   }
 
   @Test
-  void shouldHandleInactiveInsertEvent() throws JsonProcessingException {
+  void shouldHandleInactiveInsertEvent() {
     String tisId = UUID.randomUUID().toString();
     String uuid = UUID.randomUUID().toString();
 
@@ -239,7 +237,7 @@ class CollegeListenerIntegrationTest {
   }
 
   @Test
-  void shouldHandleInactiveUpdateEvent() throws JsonProcessingException {
+  void shouldHandleInactiveUpdateEvent() {
     String tisId = UUID.randomUUID().toString();
 
     College college = new College();
