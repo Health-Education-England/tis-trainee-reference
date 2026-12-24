@@ -49,7 +49,7 @@ class DatabaseMigrationIntegrationTest {
   @Container
   @ServiceConnection
   private static final MongoDBContainer mongoContainer = new MongoDBContainer(
-      DockerImageNames.MONGO);
+      DockerImageNames.MONGO).withReplicaSet();
 
   @Autowired
   private FlamingockSpringBootTestSupport testSupport;
