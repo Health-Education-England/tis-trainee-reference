@@ -31,9 +31,9 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jsonpatch.JsonPatch;
-import com.github.fge.jsonpatch.JsonPatchException;
+import com.flipkart.zjsonpatch.JsonPatchApplicationException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -156,11 +156,11 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldCreateCollegeWithPatch() throws JsonPatchException, IOException {
+  void shouldCreateCollegeWithPatch() throws IOException {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New College"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     when(repository.insert(any(College.class))).thenAnswer(inv -> inv.getArgument(0));
 
@@ -171,11 +171,11 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldUpdateCollegeWithPatch() throws JsonPatchException, IOException {
+  void shouldUpdateCollegeWithPatch() throws IOException {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated College"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(college1);
     when(repository.save(any(College.class))).thenAnswer(inv -> inv.getArgument(0));
@@ -191,11 +191,22 @@ class CollegeServiceTest {
     String patch = """
         [{"op":"replace","path":"/name","value":"Updated"}]
         """;
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(null);
 
     assertThrows(IllegalArgumentException.class,
         () -> service.update(DEFAULT_TIS_ID_1, jsonPatch));
+  }
+
+  @Test
+  void shouldThrowWhenRemovingMissingField() throws IOException {
+    JsonNode patch = new ObjectMapper().readTree("""
+        [{"op":"remove","path":"/missing"}]
+        """);
+    when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(college1);
+
+    assertThrows(JsonPatchApplicationException.class,
+        () -> service.update(DEFAULT_TIS_ID_1, patch));
   }
 }

@@ -31,8 +31,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jsonpatch.JsonPatch;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -159,7 +159,7 @@ class CurriculumServiceTest {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     assertThrows(UnsupportedOperationException.class,
         () -> service.create(new Curriculum(), jsonPatch));
@@ -172,7 +172,7 @@ class CurriculumServiceTest {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(curriculum1);
 

@@ -23,14 +23,12 @@ package uk.nhs.hee.tis.trainee.reference.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jsonpatch.AddOperation;
-import com.github.fge.jsonpatch.JsonPatch;
-import com.github.fge.jsonpatch.JsonPatchOperation;
-import com.github.fge.jsonpatch.RemoveOperation;
-import com.github.fge.jsonpatch.ReplaceOperation;
-import com.github.fge.jsonpatch.TestOperation;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.flipkart.zjsonpatch.InvalidJsonPatchException;
+import com.flipkart.zjsonpatch.JsonPatch;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a CDC patch event received from an SQS queue.
@@ -40,15 +38,25 @@ import java.util.List;
  */
 public record CdcEvent(
     @JsonProperty("patch")
-    List<JsonPatchOperation> operations,
+    List<JsonNode> operations,
     CdcKeys keys) {
 
-  private static final ObjectMapper MAPPER = new ObjectMapper();
+  /**
+   * Validates the complete patch before processing any operations.
+   *
+   * @param operations The JSON patch operations.
+   * @param keys       The key fields identifying the record.
+   * @throws InvalidJsonPatchException If a patch operation is invalid.
+   */
+  public CdcEvent {
+    Objects.requireNonNull(operations, "patch must not be null");
+    JsonPatch.validate(JsonNodeFactory.instance.arrayNode().addAll(operations));
+  }
 
   /**
    * Determines the type of CDC event by inspecting the operation at the root path.
    *
-   * <p>An {@link AddOperation} at root indicates an INSERT, a {@link RemoveOperation} at root
+   * <p>An add operation at root indicates an INSERT, a remove operation at root
    * indicates a DELETE, and any other operation at root indicates an UPDATE. If no root-path
    * operation is found, UPDATE is assumed.
    *
@@ -56,50 +64,42 @@ public record CdcEvent(
    */
   public CdcEventType getEventType() {
     return operations.stream()
-        .filter(op -> {
-          try {
-            JsonNode opNode = MAPPER.valueToTree(op);
-            return "".equals(opNode.path("path").asText());
-          } catch (Exception e) {
-            return false;
-          }
-        })
+        .filter(op -> "".equals(op.path("path").asText()))
         .findFirst()
-        .map(op -> {
-          if (op instanceof AddOperation) {
-            return CdcEventType.INSERT;
-          }
-          if (op instanceof RemoveOperation) {
-            return CdcEventType.DELETE;
-          }
-          return CdcEventType.UPDATE;
-        })
+        .map(op ->
+            switch (op.path("op").asText()) {
+              case "add" -> CdcEventType.INSERT;
+              case "remove" -> CdcEventType.DELETE;
+              default -> CdcEventType.UPDATE;
+            }
+        )
         .orElse(CdcEventType.UPDATE);
   }
 
   /**
-   * Constructs a {@link JsonPatch} from all patch operations.
+   * Constructs a JSON array from all patch operations.
    *
-   * @return A JsonPatch representing all CDC patch operations.
+   * @return A JSON array representing all CDC patch operations.
    */
-  public JsonPatch getPatch() {
-    return new JsonPatch(operations);
+  public ArrayNode getPatch() {
+    return JsonNodeFactory.instance.arrayNode().addAll(operations);
   }
 
   /**
-   * Constructs a {@link JsonPatch} from the patch operations, excluding any {@link TestOperation}s.
+   * Constructs a JSON array from the patch operations, excluding test operations.
    *
    * <p>Test operations verify the before-state of a field using TIS column names, which may
    * differ from TSS field names. Stripping them avoids patch failures caused by field name
    * mismatches.
    *
-   * @return A JsonPatch with test operations removed.
+   * @return A JSON array with test operations removed.
    */
-  public JsonPatch getPatchWithoutTests() {
-    List<JsonPatchOperation> filtered = operations.stream()
-        .filter(op -> !(op instanceof TestOperation))
-        .toList();
-    return new JsonPatch(filtered);
+  public ArrayNode getPatchWithoutTests() {
+    ArrayNode filtered = JsonNodeFactory.instance.arrayNode();
+    operations.stream()
+        .filter(op -> !"test".equals(op.path("op").asText()))
+        .forEach(filtered::add);
+    return filtered;
   }
 
   /**
@@ -112,8 +112,7 @@ public record CdcEvent(
    */
   public boolean isInactive() {
     return operations.stream()
-        .filter(op -> op instanceof ReplaceOperation || op instanceof AddOperation)
-        .map(op -> (JsonNode) MAPPER.valueToTree(op))
+        .filter(CdcEvent::isAddOrReplaceOperation)
         .filter(node -> node.path("path").asText().equals(""))
         .map(node -> node.path("value").path("status").asText(null))
         .anyMatch("INACTIVE"::equals);
@@ -129,12 +128,22 @@ public record CdcEvent(
    */
   public String getTisId() {
     return operations.stream()
-        .filter(op -> op instanceof ReplaceOperation || op instanceof AddOperation)
-        .map(op -> (JsonNode) MAPPER.valueToTree(op))
+        .filter(CdcEvent::isAddOrReplaceOperation)
         .filter(node -> node.path("path").asText().equals(""))
-        .map(node -> node.path("value").path("id").asText(null))
         .findFirst()
+        .map(node -> node.path("value").path("id").asText(null))
         .orElse(null);
+  }
+
+  /**
+   * Determine whether a patch operation adds or replaces a value.
+   *
+   * @param operation The patch operation to inspect.
+   * @return Whether the operation adds or replaces a value.
+   */
+  private static boolean isAddOrReplaceOperation(JsonNode operation) {
+    String type = operation.path("op").asText();
+    return "add".equals(type) || "replace".equals(type);
   }
 
   /**
@@ -142,5 +151,7 @@ public record CdcEvent(
    *
    * @param uuid The TIS UUID of the record.
    */
-  public record CdcKeys(String uuid) {}
+  public record CdcKeys(String uuid) {
+
+  }
 }
