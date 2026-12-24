@@ -31,10 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.flipkart.zjsonpatch.JsonPatchApplicationException;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +41,8 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.mapper.CollegeMapper;
 import uk.nhs.hee.tis.trainee.reference.model.College;
 import uk.nhs.hee.tis.trainee.reference.repository.CollegeRepository;
@@ -156,7 +155,7 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldCreateCollegeWithPatch() throws IOException {
+  void shouldCreateCollegeWithPatch() {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New College"}}]
         """.formatted(DEFAULT_TIS_ID_1);
@@ -171,7 +170,7 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldUpdateCollegeWithPatch() throws IOException {
+  void shouldUpdateCollegeWithPatch() {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated College"}}]
         """.formatted(DEFAULT_TIS_ID_1);
@@ -187,7 +186,7 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldThrowWhenUpdatingUnknownCollege() throws IOException {
+  void shouldThrowWhenUpdatingUnknownCollege() {
     String patch = """
         [{"op":"replace","path":"/name","value":"Updated"}]
         """;
@@ -200,7 +199,7 @@ class CollegeServiceTest {
   }
 
   @Test
-  void shouldThrowWhenRemovingMissingField() throws IOException {
+  void shouldThrowWhenRemovingMissingField() {
     JsonNode patch = new ObjectMapper().readTree("""
         [{"op":"remove","path":"/missing"}]
         """);

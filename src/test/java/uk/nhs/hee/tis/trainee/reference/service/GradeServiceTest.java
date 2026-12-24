@@ -32,9 +32,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,6 +41,8 @@ import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Sort;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.mapper.GradeMapper;
 import uk.nhs.hee.tis.trainee.reference.model.Grade;
 import uk.nhs.hee.tis.trainee.reference.repository.GradeRepository;
@@ -156,7 +155,7 @@ class GradeServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionCreatingGradeWithPatch() throws IOException {
+  void shouldThrowExceptionCreatingGradeWithPatch() {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New"}}]
         """.formatted(DEFAULT_TIS_ID_1);
@@ -168,7 +167,7 @@ class GradeServiceTest {
   }
 
   @Test
-  void shouldThrowExceptionUpdatingGradeWithPatch() throws IOException {
+  void shouldThrowExceptionUpdatingGradeWithPatch() {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated"}}]
         """.formatted(DEFAULT_TIS_ID_1);

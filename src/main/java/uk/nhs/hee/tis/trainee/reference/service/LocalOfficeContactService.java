@@ -24,10 +24,10 @@ package uk.nhs.hee.tis.trainee.reference.service;
 import static uk.nhs.hee.tis.trainee.reference.dto.TssTraineeType.FOUNDATION;
 import static uk.nhs.hee.tis.trainee.reference.dto.TssTraineeType.SPECIALTY;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 import uk.nhs.hee.tis.trainee.reference.dto.TssTraineeType;
 import uk.nhs.hee.tis.trainee.reference.facade.LocalOfficeContactEnricherFacade;
 import uk.nhs.hee.tis.trainee.reference.mapper.LocalOfficeContactMapper;

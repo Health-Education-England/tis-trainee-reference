@@ -22,13 +22,13 @@
 package uk.nhs.hee.tis.trainee.reference.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.flipkart.zjsonpatch.InvalidJsonPatchException;
-import com.flipkart.zjsonpatch.JsonPatch;
+import com.flipkart.zjsonpatch.Jackson3JsonPatch;
 import java.util.List;
 import java.util.Objects;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * Represents a CDC patch event received from an SQS queue.
@@ -50,7 +50,7 @@ public record CdcEvent(
    */
   public CdcEvent {
     Objects.requireNonNull(operations, "patch must not be null");
-    JsonPatch.validate(JsonNodeFactory.instance.arrayNode().addAll(operations));
+    Jackson3JsonPatch.validate(JsonNodeFactory.instance.arrayNode().addAll(operations));
   }
 
   /**
@@ -64,10 +64,10 @@ public record CdcEvent(
    */
   public CdcEventType getEventType() {
     return operations.stream()
-        .filter(op -> "".equals(op.path("path").asText()))
+        .filter(op -> "".equals(op.path("path").asString()))
         .findFirst()
         .map(op ->
-            switch (op.path("op").asText()) {
+            switch (op.path("op").asString()) {
               case "add" -> CdcEventType.INSERT;
               case "remove" -> CdcEventType.DELETE;
               default -> CdcEventType.UPDATE;
@@ -97,7 +97,7 @@ public record CdcEvent(
   public ArrayNode getPatchWithoutTests() {
     ArrayNode filtered = JsonNodeFactory.instance.arrayNode();
     operations.stream()
-        .filter(op -> !"test".equals(op.path("op").asText()))
+        .filter(op -> !"test".equals(op.path("op").asString()))
         .forEach(filtered::add);
     return filtered;
   }
@@ -113,8 +113,8 @@ public record CdcEvent(
   public boolean isInactive() {
     return operations.stream()
         .filter(CdcEvent::isAddOrReplaceOperation)
-        .filter(node -> node.path("path").asText().equals(""))
-        .map(node -> node.path("value").path("status").asText(null))
+        .filter(node -> node.path("path").asString().isEmpty())
+        .map(node -> node.path("value").path("status").asString(null))
         .anyMatch("INACTIVE"::equals);
   }
 
@@ -129,9 +129,9 @@ public record CdcEvent(
   public String getTisId() {
     return operations.stream()
         .filter(CdcEvent::isAddOrReplaceOperation)
-        .filter(node -> node.path("path").asText().equals(""))
+        .filter(node -> node.path("path").asString().isEmpty())
         .findFirst()
-        .map(node -> node.path("value").path("id").asText(null))
+        .map(node -> node.path("value").path("id").asString(null))
         .orElse(null);
   }
 
@@ -142,7 +142,7 @@ public record CdcEvent(
    * @return Whether the operation adds or replaces a value.
    */
   private static boolean isAddOrReplaceOperation(JsonNode operation) {
-    String type = operation.path("op").asText();
+    String type = operation.path("op").asString();
     return "add".equals(type) || "replace".equals(type);
   }
 

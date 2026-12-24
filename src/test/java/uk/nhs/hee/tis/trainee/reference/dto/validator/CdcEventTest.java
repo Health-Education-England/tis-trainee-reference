@@ -25,14 +25,14 @@ import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.flipkart.zjsonpatch.JsonPatch;
+import com.flipkart.zjsonpatch.Jackson3JsonPatch;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.exc.ValueInstantiationException;
 import uk.nhs.hee.tis.trainee.reference.dto.CdcEvent;
 import uk.nhs.hee.tis.trainee.reference.dto.CdcEventType;
 
@@ -47,7 +47,7 @@ class CdcEventTest {
   private List<JsonNode> updatePatchWithTest;
 
   @BeforeEach
-  void setUp() throws IOException {
+  void setUp() {
     String patchTemplate = """
         {
           "id": "%s",
@@ -107,10 +107,10 @@ class CdcEventTest {
     JsonNode patch = event.getPatch();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = JsonPatch.apply(patch, target);
+    JsonNode result = Jackson3JsonPatch.apply(patch, target);
 
-    assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
-    assertThat("Unexpected id.", result.path("id").asText(), is(TIS_ID));
+    assertThat("Unexpected name.", result.path("name").asString(), is("Updated"));
+    assertThat("Unexpected id.", result.path("id").asString(), is(TIS_ID));
   }
 
   @Test
@@ -132,13 +132,13 @@ class CdcEventTest {
   }
 
   @Test
-  void shouldReturnFalseWhenStatusIsNotInactive() throws IOException {
+  void shouldReturnFalseWhenStatusIsNotInactive() {
     String patchTemplate = """
-      {
-        "id": "%s",
-        "name": "%s",
-        "status": "CURRENT"
-      }
+        {
+          "id": "%s",
+          "name": "%s",
+          "status": "CURRENT"
+        }
         """;
     List<JsonNode> patch = List.of(MAPPER.readTree("""
         {"op":"replace","path":"","value":%s}
@@ -148,13 +148,13 @@ class CdcEventTest {
   }
 
   @Test
-  void shouldReturnTrueWhenStatusIsInactive() throws IOException {
+  void shouldReturnTrueWhenStatusIsInactive() {
     String patchTemplate = """
-      {
-        "id": "%s",
-        "name": "%s",
-        "status": "INACTIVE"
-      }
+        {
+          "id": "%s",
+          "name": "%s",
+          "status": "INACTIVE"
+        }
         """;
     List<JsonNode> patch = List.of(MAPPER.readTree("""
         {"op":"replace","path":"","value":%s}
@@ -175,9 +175,9 @@ class CdcEventTest {
     JsonNode patch = event.getPatchWithoutTests();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = JsonPatch.apply(patch, target);
+    JsonNode result = Jackson3JsonPatch.apply(patch, target);
 
-    assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
+    assertThat("Unexpected name.", result.path("name").asString(), is("Updated"));
   }
 
   @Test
@@ -186,10 +186,10 @@ class CdcEventTest {
     JsonNode patch = event.getPatchWithoutTests();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = JsonPatch.apply(patch, target);
+    JsonNode result = Jackson3JsonPatch.apply(patch, target);
 
-    assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
-    assertThat("Unexpected id.", result.path("id").asText(), is(TIS_ID));
+    assertThat("Unexpected name.", result.path("name").asString(), is("Updated"));
+    assertThat("Unexpected id.", result.path("id").asString(), is(TIS_ID));
   }
 
   @Test
@@ -207,7 +207,7 @@ class CdcEventTest {
 
   @Test
   void shouldRejectInvalidPatchEvenWhenTestWouldBeFiltered() {
-    assertThrows(JsonMappingException.class, () -> MAPPER.readValue("""
+    assertThrows(ValueInstantiationException.class, () -> MAPPER.readValue("""
         {"patch":[{"op":"test","path":"/name"}]}
         """, CdcEvent.class));
   }
