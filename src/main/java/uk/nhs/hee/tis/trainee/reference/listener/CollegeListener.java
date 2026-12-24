@@ -38,6 +38,11 @@ public class CollegeListener {
 
   private final CollegeService service;
 
+  /**
+   * Construct a new CollegeListener.
+   *
+   * @param service the CollegeService to use for handling events
+   */
   public CollegeListener(CollegeService service) {
     this.service = service;
   }

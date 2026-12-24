@@ -103,7 +103,6 @@ class CollegeListenerIntegrationTest {
   void shouldHandleReplaceEvent() throws JsonProcessingException {
     final String id = ObjectId.get().toString();
     String tisId = UUID.randomUUID().toString();
-    String uuid = UUID.randomUUID().toString();
 
     College college = new College();
     college.setId(id);
@@ -111,6 +110,7 @@ class CollegeListenerIntegrationTest {
     college.setLabel("Original Label");
     mongoTemplate.insert(college);
 
+    String uuid = UUID.randomUUID().toString();
     String eventString = """
         {
           "patch": [
@@ -124,7 +124,11 @@ class CollegeListenerIntegrationTest {
               }
             }
           ],
-          "metadata": { "timestamp": "2026-06-19T10:00:00Z", "schema-name": "reference", "table-name": "College" },
+          "metadata": {
+            "timestamp": "2026-06-19T10:00:00Z",
+            "schema-name": "reference",
+            "table-name": "College"
+          },
           "keys": { "uuid": "%s" }
         }
         """.formatted(tisId, uuid, uuid);
@@ -164,7 +168,11 @@ class CollegeListenerIntegrationTest {
               }
             }
           ],
-          "metadata": { "timestamp": "2026-06-19T10:00:00Z", "schema-name": "reference", "table-name": "College" },
+          "metadata": {
+            "timestamp": "2026-06-19T10:00:00Z",
+            "schema-name": "reference",
+            "table-name": "College"
+          },
           "keys": { "uuid": "%s" }
         }
         """.formatted(tisId, uuid, uuid);
@@ -205,7 +213,11 @@ class CollegeListenerIntegrationTest {
               }
             }
           ],
-          "metadata": { "timestamp": "2026-06-19T10:00:00Z", "schema-name": "reference", "table-name": "College" },
+          "metadata": {
+            "timestamp": "2026-06-19T10:00:00Z",
+            "schema-name": "reference",
+            "table-name": "College"
+          },
           "keys": { "uuid": "%s" }
         }
         """.formatted(tisId, uuid, uuid);
@@ -229,13 +241,13 @@ class CollegeListenerIntegrationTest {
   @Test
   void shouldHandleInactiveUpdateEvent() throws JsonProcessingException {
     String tisId = UUID.randomUUID().toString();
-    String uuid = UUID.randomUUID().toString();
 
     College college = new College();
     college.setTisId(tisId);
     college.setLabel("Active College");
     mongoTemplate.insert(college);
 
+    String uuid = UUID.randomUUID().toString();
     String eventString = """
         {
           "patch": [
@@ -249,7 +261,11 @@ class CollegeListenerIntegrationTest {
               }
             }
           ],
-          "metadata": { "timestamp": "2026-06-19T10:00:00Z", "schema-name": "reference", "table-name": "College" },
+          "metadata": {
+            "timestamp": "2026-06-19T10:00:00Z",
+            "schema-name": "reference",
+            "table-name": "College"
+          },
           "keys": { "uuid": "%s" }
         }
         """.formatted(tisId, uuid, uuid);

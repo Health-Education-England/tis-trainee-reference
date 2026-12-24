@@ -66,11 +66,13 @@ public record CdcEvent(
     return operations.stream()
         .filter(op -> "".equals(op.path("path").asText()))
         .findFirst()
-        .map(op -> switch (op.path("op").asText()) {
-          case "add" -> CdcEventType.INSERT;
-          case "remove" -> CdcEventType.DELETE;
-          default -> CdcEventType.UPDATE;
-        })
+        .map(op ->
+            switch (op.path("op").asText()) {
+              case "add" -> CdcEventType.INSERT;
+              case "remove" -> CdcEventType.DELETE;
+              default -> CdcEventType.UPDATE;
+            }
+        )
         .orElse(CdcEventType.UPDATE);
   }
 

@@ -46,6 +46,12 @@ public abstract class AbstractReferenceService<T, D> implements ReferenceService
   private final ReferenceRepository<T> repository;
   private final ObjectMapper mapper;
 
+  /**
+   * Construct a new AbstractReferenceService.
+   *
+   * @param repository The repository to use for persistence operations
+   * @param mapper     The ObjectMapper to use for JSON operations
+   */
   protected AbstractReferenceService(ReferenceRepository<T> repository, ObjectMapper mapper) {
     this.repository = repository;
     this.mapper = mapper;
