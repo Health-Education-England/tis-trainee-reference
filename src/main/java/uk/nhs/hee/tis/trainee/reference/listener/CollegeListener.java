@@ -22,7 +22,6 @@
 package uk.nhs.hee.tis.trainee.reference.listener;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.github.fge.jsonpatch.JsonPatchException;
 import io.awspring.cloud.sqs.annotation.SqsListener;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -44,7 +43,7 @@ public class CollegeListener {
   }
 
   @SqsListener("${application.queues.college-patch}")
-  void handleCollegePatch(CdcEvent event) throws JsonPatchException, JsonProcessingException {
+  void handleCollegePatch(CdcEvent event) throws JsonProcessingException {
     var eventType = event.getEventType();
     log.info("Received event, type: {}", eventType);
     switch (eventType) {

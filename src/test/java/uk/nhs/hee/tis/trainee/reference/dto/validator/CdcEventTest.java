@@ -23,18 +23,12 @@ package uk.nhs.hee.tis.trainee.reference.dto.validator;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jackson.jsonpointer.JsonPointer;
-import com.github.fge.jackson.jsonpointer.JsonPointerException;
-import com.github.fge.jsonpatch.AddOperation;
-import com.github.fge.jsonpatch.JsonPatch;
-import com.github.fge.jsonpatch.JsonPatchException;
-import com.github.fge.jsonpatch.JsonPatchOperation;
-import com.github.fge.jsonpatch.RemoveOperation;
-import com.github.fge.jsonpatch.ReplaceOperation;
-import com.github.fge.jsonpatch.TestOperation;
+import com.flipkart.zjsonpatch.JsonPatch;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,13 +41,13 @@ class CdcEventTest {
   private static final String TIS_ID = "abc-123";
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  private List<JsonPatchOperation> insertPatch;
-  private List<JsonPatchOperation> updatePatch;
-  private List<JsonPatchOperation> deletePatch;
-  private List<JsonPatchOperation> updatePatchWithTest;
+  private List<JsonNode> insertPatch;
+  private List<JsonNode> updatePatch;
+  private List<JsonNode> deletePatch;
+  private List<JsonNode> updatePatchWithTest;
 
   @BeforeEach
-  void setUp() throws IOException, JsonPointerException {
+  void setUp() throws IOException {
     String patchTemplate = """
         {
           "id": "%s",
@@ -61,22 +55,23 @@ class CdcEventTest {
         }
         """;
 
-    insertPatch = List.of(
-        new AddOperation(new JsonPointer(""),
-            MAPPER.readTree(patchTemplate.formatted(TIS_ID, "Test"))));
+    insertPatch = List.of(MAPPER.readTree("""
+        {"op":"add","path":"","value":%s}
+        """.formatted(patchTemplate.formatted(TIS_ID, "Test"))));
 
-    updatePatch = List.of(
-        new ReplaceOperation(new JsonPointer(""),
-            MAPPER.readTree(patchTemplate.formatted(TIS_ID, "Updated"))));
+    updatePatch = List.of(MAPPER.readTree("""
+        {"op":"replace","path":"","value":%s}
+        """.formatted(patchTemplate.formatted(TIS_ID, "Updated"))));
 
-    deletePatch = List.of(
-        new RemoveOperation(new JsonPointer("")));
+    deletePatch = List.of(MAPPER.readTree("""
+        {"op":"remove","path":""}
+        """));
 
     updatePatchWithTest = List.of(
-        new TestOperation(new JsonPointer("/name"),
-            MAPPER.readTree("\"Original\"")),
-        new ReplaceOperation(new JsonPointer(""),
-            MAPPER.readTree(patchTemplate.formatted(TIS_ID, "Updated"))));
+        MAPPER.readTree("""
+            {"op":"test","path":"/name","value":"Original"}
+            """),
+        updatePatch.get(0));
   }
 
   @Test
@@ -98,21 +93,21 @@ class CdcEventTest {
   }
 
   @Test
-  void shouldReturnUpdateEventTypeWhenNoRootOperation() throws IOException, JsonPointerException {
-    List<JsonPatchOperation> patch = List.of(
-        new ReplaceOperation(new JsonPointer("/name"),
-            MAPPER.readTree("\"Updated\"")));
+  void shouldReturnUpdateEventTypeWhenNoRootOperation() throws IOException {
+    List<JsonNode> patch = List.of(MAPPER.readTree("""
+        {"op":"replace","path":"/name","value":"Updated"}
+        """));
     CdcEvent event = new CdcEvent(patch, null);
     assertThat("Unexpected event type.", event.getEventType(), is(CdcEventType.UPDATE));
   }
 
   @Test
-  void shouldGetPatch() throws JsonPatchException {
+  void shouldGetPatch() {
     CdcEvent event = new CdcEvent(updatePatch, null);
-    JsonPatch patch = event.getPatch();
+    JsonNode patch = event.getPatch();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = patch.apply(target);
+    JsonNode result = JsonPatch.apply(patch, target);
 
     assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
     assertThat("Unexpected id.", result.path("id").asText(), is(TIS_ID));
@@ -137,7 +132,7 @@ class CdcEventTest {
   }
 
   @Test
-  void shouldReturnFalseWhenStatusIsNotInactive() throws IOException, JsonPointerException {
+  void shouldReturnFalseWhenStatusIsNotInactive() throws IOException {
     String patchTemplate = """
       {
         "id": "%s",
@@ -145,15 +140,15 @@ class CdcEventTest {
         "status": "CURRENT"
       }
         """;
-    List<JsonPatchOperation> patch = List.of(
-        new ReplaceOperation(new JsonPointer(""),
-            MAPPER.readTree(patchTemplate.formatted(TIS_ID, "Test"))));
+    List<JsonNode> patch = List.of(MAPPER.readTree("""
+        {"op":"replace","path":"","value":%s}
+        """.formatted(patchTemplate.formatted(TIS_ID, "Test"))));
     CdcEvent event = new CdcEvent(patch, null);
     assertThat("Unexpected inactive status.", event.isInactive(), is(false));
   }
 
   @Test
-  void shouldReturnTrueWhenStatusIsInactive() throws IOException, JsonPointerException {
+  void shouldReturnTrueWhenStatusIsInactive() throws IOException {
     String patchTemplate = """
       {
         "id": "%s",
@@ -161,9 +156,9 @@ class CdcEventTest {
         "status": "INACTIVE"
       }
         """;
-    List<JsonPatchOperation> patch = List.of(
-        new ReplaceOperation(new JsonPointer(""),
-            MAPPER.readTree(patchTemplate.formatted(TIS_ID, "Test"))));
+    List<JsonNode> patch = List.of(MAPPER.readTree("""
+        {"op":"replace","path":"","value":%s}
+        """.formatted(patchTemplate.formatted(TIS_ID, "Test"))));
     CdcEvent event = new CdcEvent(patch, null);
     assertThat("Unexpected inactive status.", event.isInactive(), is(true));
   }
@@ -175,25 +170,53 @@ class CdcEventTest {
   }
 
   @Test
-  void shouldGetPatchWithoutTests() throws JsonPatchException {
+  void shouldGetPatchWithoutTests() {
     CdcEvent event = new CdcEvent(updatePatchWithTest, null);
-    JsonPatch patch = event.getPatchWithoutTests();
+    JsonNode patch = event.getPatchWithoutTests();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = patch.apply(target);
+    JsonNode result = JsonPatch.apply(patch, target);
 
     assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
   }
 
   @Test
-  void shouldIncludeAllOperationsWhenNoTestsPresent() throws JsonPatchException {
+  void shouldIncludeAllOperationsWhenNoTestsPresent() {
     CdcEvent event = new CdcEvent(updatePatch, null);
-    JsonPatch patch = event.getPatchWithoutTests();
+    JsonNode patch = event.getPatchWithoutTests();
 
     JsonNode target = MAPPER.createObjectNode();
-    JsonNode result = patch.apply(target);
+    JsonNode result = JsonPatch.apply(patch, target);
 
     assertThat("Unexpected name.", result.path("name").asText(), is("Updated"));
     assertThat("Unexpected id.", result.path("id").asText(), is(TIS_ID));
+  }
+
+  @Test
+  void shouldDeserializeAndValidatePatch() throws IOException {
+    CdcEvent event = MAPPER.readValue("""
+        {"patch":[{"op":"test","path":"/name","value":"old"},
+                  {"op":"add","path":"","value":{"id":"abc-123"}}],
+         "keys":{"uuid":"example"}}
+        """, CdcEvent.class);
+
+    assertThat("Unexpected event type.", event.getEventType(), is(CdcEventType.INSERT));
+    assertThat("Unexpected TIS ID.", event.getTisId(), is(TIS_ID));
+    assertThat("Unexpected number of operations.", event.getPatchWithoutTests().size(), is(1));
+  }
+
+  @Test
+  void shouldRejectInvalidPatchEvenWhenTestWouldBeFiltered() {
+    assertThrows(JsonMappingException.class, () -> MAPPER.readValue("""
+        {"patch":[{"op":"test","path":"/name"}]}
+        """, CdcEvent.class));
+  }
+
+  @Test
+  void shouldReturnNullWhenRootValueHasNoId() throws IOException {
+    CdcEvent event = new CdcEvent(List.of(MAPPER.readTree("""
+        {"op":"replace","path":"","value":{"name":"example"}}
+        """)), null);
+    assertThat(event.getTisId(), is((String) null));
   }
 }

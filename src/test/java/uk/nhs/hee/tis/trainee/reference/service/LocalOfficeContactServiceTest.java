@@ -36,8 +36,8 @@ import static org.mockito.Mockito.when;
 import static uk.nhs.hee.tis.trainee.reference.dto.TssTraineeType.FOUNDATION;
 import static uk.nhs.hee.tis.trainee.reference.dto.TssTraineeType.SPECIALTY;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jsonpatch.JsonPatch;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -531,7 +531,7 @@ class LocalOfficeContactServiceTest {
     String patch = """
         [{"op":"add","path":"","value":{"id":"%s","name":"New"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     assertThrows(UnsupportedOperationException.class,
         () -> service.create(new LocalOfficeContact(), jsonPatch));
@@ -544,7 +544,7 @@ class LocalOfficeContactServiceTest {
     String patch = """
         [{"op":"replace","path":"","value":{"id":"%s","name":"Updated"}}]
         """.formatted(DEFAULT_TIS_ID_1);
-    JsonPatch jsonPatch = JsonPatch.fromJson(new ObjectMapper().readTree(patch));
+    JsonNode jsonPatch = new ObjectMapper().readTree(patch);
 
     when(repository.findByTisId(DEFAULT_TIS_ID_1)).thenReturn(localOfficeContact1);
 

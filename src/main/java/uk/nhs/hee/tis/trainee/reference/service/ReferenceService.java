@@ -22,8 +22,8 @@
 package uk.nhs.hee.tis.trainee.reference.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.github.fge.jsonpatch.JsonPatch;
-import com.github.fge.jsonpatch.JsonPatchException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.flipkart.zjsonpatch.JsonPatchApplicationException;
 import java.util.List;
 
 public interface ReferenceService<T> {
@@ -47,10 +47,12 @@ public interface ReferenceService<T> {
    * Create an entity by applying the given patch to a base entity instance.
    *
    * @param entity The base entity instance to apply the patch to.
-   * @param patch  The patch to apply.
+   * @param patch  The JSON patch array to apply.
    * @return The created entity.
+   * @throws JsonProcessingException       If the entity cannot be serialized or deserialize.
+   * @throws JsonPatchApplicationException If the patch is invalid or cannot be applied.
    */
-  T create(T entity, JsonPatch patch) throws JsonPatchException, JsonProcessingException;
+  T create(T entity, JsonNode patch) throws JsonProcessingException;
 
   /**
    * Update the given entity.
@@ -64,10 +66,12 @@ public interface ReferenceService<T> {
    * Update an entity by its TIS ID, by applying a JSON Patch to it.
    *
    * @param tisId The TIS ID of the entity to update.
-   * @param patch The patch to apply to the entity.
+   * @param patch The JSON patch array to apply to the entity.
    * @return The updated entity.
+   * @throws JsonProcessingException       If the entity cannot be serialized or deserialize.
+   * @throws JsonPatchApplicationException If the patch is invalid or cannot be applied.
    */
-  T update(String tisId, JsonPatch patch) throws JsonPatchException, JsonProcessingException;
+  T update(String tisId, JsonNode patch) throws JsonProcessingException;
 
   /**
    * Delete an entity by its TIS id.

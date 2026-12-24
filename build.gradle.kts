@@ -10,7 +10,7 @@ plugins {
 }
 
 group = "uk.nhs.hee.tis.trainee"
-version = "1.9.0"
+version = "1.9.1"
 
 configurations {
   compileOnly {
@@ -49,7 +49,7 @@ dependencies {
   // Sentry reporting
   implementation(libs.sentry.core)
 
-  implementation("com.github.java-json-tools:json-patch:1.13")
+  implementation("io.github.vishwakarma:zjsonpatch:0.6.4")
 }
 
 java {

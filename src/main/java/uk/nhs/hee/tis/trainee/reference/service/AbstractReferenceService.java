@@ -24,8 +24,10 @@ package uk.nhs.hee.tis.trainee.reference.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.fge.jsonpatch.JsonPatch;
-import com.github.fge.jsonpatch.JsonPatchException;
+import com.flipkart.zjsonpatch.CompatibilityFlags;
+import com.flipkart.zjsonpatch.JsonPatch;
+import com.flipkart.zjsonpatch.JsonPatchApplicationException;
+import java.util.EnumSet;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
@@ -69,7 +71,7 @@ public abstract class AbstractReferenceService<T, D> implements ReferenceService
   }
 
   @Override
-  public T create(T entity, JsonPatch patch) throws JsonPatchException, JsonProcessingException {
+  public T create(T entity, JsonNode patch) throws JsonProcessingException {
     T patchedEntity = applyPatch(entity, patch);
     return repository.insert(patchedEntity);
   }
@@ -80,8 +82,7 @@ public abstract class AbstractReferenceService<T, D> implements ReferenceService
   }
 
   @Override
-  public T update(String tisId, JsonPatch patch)
-      throws JsonPatchException, JsonProcessingException {
+  public T update(String tisId, JsonNode patch) throws JsonProcessingException {
     log.debug("Looking up entity with tisId: {}", tisId);
     T persistedEntity = repository.findByTisId(tisId);
     log.debug("Found entity: {}", persistedEntity);
@@ -141,15 +142,15 @@ public abstract class AbstractReferenceService<T, D> implements ReferenceService
    * @param entity The entity to patch.
    * @param patch  The patch to apply.
    * @return The patched entity.
-   * @throws JsonProcessingException If the entity cannot be serialised or deserialised.
-   * @throws JsonPatchException      If the patch cannot be applied.
+   * @throws JsonProcessingException       If the entity cannot be serialised or deserialised.
+   * @throws JsonPatchApplicationException If the patch cannot be applied.
    */
-  private T applyPatch(T entity, JsonPatch patch)
-      throws JsonProcessingException, JsonPatchException {
+  private T applyPatch(T entity, JsonNode patch) throws JsonProcessingException {
     PatchMapper<T, D> patchMapper = getPatchMapper();
     D dto = patchMapper.toPatchDto(entity);
     JsonNode dtoNode = mapper.convertValue(dto, JsonNode.class);
-    JsonNode patchedNode = patch.apply(dtoNode);
+    JsonNode patchedNode = JsonPatch.apply(patch, dtoNode,
+        EnumSet.of(CompatibilityFlags.FORBID_REMOVE_MISSING_OBJECT));
 
     D patchedDto = (D) mapper.treeToValue(patchedNode, dto.getClass());
 
